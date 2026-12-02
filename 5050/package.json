@@ -10,7 +10,7 @@
     "deploy:hosting": "npm run build && node scripts/deploy-hosting.mjs"
   },
   "dependencies": {
-    "@cloudbase/js-sdk": "^2.24.0",
+    "@cloudbase/js-sdk": "^3.11.2",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {

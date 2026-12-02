@@ -14,8 +14,9 @@ tcb login
 
 1. 打开 https://tcb.cloud.tencent.com/ 创建环境（免费体验可先用）。
 2. 身份认证 → 开启「匿名登录」。
-3. 数据库新建集合：`rooms`、`participants`、`event_logs`（权限先全部可读可写）。
-4. 安全来源加上静态托管域名，以及本地 `localhost:5050` / `127.0.0.1:5050`。
+3. 个人版环境通常只有 **PostgreSQL**（没有文档型 NoSQL）。表由迁移创建：`rooms`、`participants`、`event_logs`，并给 `anon` 开读写。
+4. 安全域名加上静态托管域名，以及本地 `localhost:5050` / `127.0.0.1:5050`。
+5. 共享 PG **没有 Realtime**，前端用约 1.2s 轮询同步大屏与手机。
 
 ## 3. 写入环境 ID
 

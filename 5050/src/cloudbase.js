@@ -9,7 +9,9 @@ export const backend = envId
   : createMemoryBackend();
 
 export function backendLabel() {
-  return backend.mode === "cloudbase" ? `云开发 · ${envId}` : "本机联调（未配置云开发）";
+  if (!envId) return "本机联调（未配置云开发）";
+  if (backend.mode === "cloudbase-pg") return `云开发 PG · ${envId}`;
+  return `云开发 · ${envId}`;
 }
 
 export function makeRoomId() {

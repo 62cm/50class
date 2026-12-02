@@ -4,13 +4,64 @@ function uid(prefix = "id") {
   return `${prefix}_${crypto.randomUUID().slice(0, 8)}`;
 }
 
+function mapRoom(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    hostProgress: row.host_progress || { stage: "lobby", note: "" },
+    locked: !!row.locked,
+    activityId: row.activity_id || "lobby",
+    updatedAt: Number(row.updated_at || 0),
+  };
+}
+
+function mapParticipant(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    roomId: row.room_id,
+    deviceId: row.device_id,
+    nickname: row.nickname || "",
+    code: row.code || "",
+    groupName: row.group_name || "",
+    progress: row.progress || { totalScore: 0, completed: [], current: "lobby" },
+    online: row.online !== false,
+    updatedAt: Number(row.updated_at || 0),
+  };
+}
+
+function mapEvent(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    roomId: row.room_id,
+    participantId: row.participant_id,
+    stageOrLevel: row.stage_or_level || "",
+    actionType: row.action_type || "",
+    resultPayload: row.result_payload || {},
+    createdAt: Number(row.created_at || 0),
+  };
+}
+
+function throwIf(error, label) {
+  if (!error) return;
+  const message = error.message || error.msg || String(error);
+  throw new Error(`${label}: ${message}`);
+}
+
 export function createCloudBaseBackend(envId, accessKey) {
   const initOpts = { env: envId };
   if (accessKey) initOpts.accessKey = accessKey;
   const app = cloudbase.init(initOpts);
-  const auth = app.auth({ persistence: "local" });
-  const db = app.database();
+  const auth = typeof app.auth === "function" ? app.auth({ persistence: "local" }) : app.auth;
   let ready;
+
+  function db() {
+    if (typeof app.rdb !== "function") {
+      throw new Error("当前 @cloudbase/js-sdk 不支持 app.rdb()，请升级到 3.x");
+    }
+    return app.rdb();
+  }
 
   async function ensureAuth() {
     if (!ready) {
@@ -25,128 +76,119 @@ export function createCloudBaseBackend(envId, accessKey) {
   }
 
   return {
-    mode: "cloudbase",
+    mode: "cloudbase-pg",
     ensureAuth,
     async getRoom(roomId) {
       await ensureAuth();
-      const res = await db.collection("rooms").doc(roomId).get();
-      const doc = res.data?.[0] || res.data;
-      return Array.isArray(doc) ? doc[0] || null : doc || null;
+      const { data, error } = await db().from("rooms").select("*").eq("id", roomId).maybeSingle();
+      throwIf(error, "getRoom");
+      return mapRoom(data);
     },
     async upsertRoom(room) {
       await ensureAuth();
-      const payload = { ...room, updatedAt: Date.now() };
-      try {
-        await db.collection("rooms").doc(room.id).update(payload);
-      } catch {
-        await db.collection("rooms").doc(room.id).set(payload);
-      }
-      return payload;
+      const payload = {
+        id: room.id,
+        host_progress: room.hostProgress || { stage: "lobby", note: "等候开场" },
+        locked: !!room.locked,
+        activity_id: room.activityId || "lobby",
+        updated_at: Date.now(),
+      };
+      const { data, error } = await db().from("rooms").upsert(payload).select("*").single();
+      throwIf(error, "upsertRoom");
+      return mapRoom(data);
     },
     async listParticipants(roomId) {
       await ensureAuth();
-      const res = await db.collection("participants").where({ roomId }).get();
-      return res.data || [];
+      const { data, error } = await db()
+        .from("participants")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("updated_at", { ascending: true });
+      throwIf(error, "listParticipants");
+      return (data || []).map(mapParticipant);
     },
     async getParticipantByDevice(roomId, deviceId) {
       await ensureAuth();
-      const res = await db
-        .collection("participants")
-        .where({ roomId, deviceId })
-        .limit(1)
-        .get();
-      return res.data?.[0] || null;
+      const { data, error } = await db()
+        .from("participants")
+        .select("*")
+        .eq("room_id", roomId)
+        .eq("device_id", deviceId)
+        .maybeSingle();
+      throwIf(error, "getParticipantByDevice");
+      return mapParticipant(data);
     },
     async upsertParticipant(participant) {
       await ensureAuth();
       const id = participant.id || uid("p");
-      const payload = { ...participant, id, updatedAt: Date.now() };
-      try {
-        await db.collection("participants").doc(id).update(payload);
-      } catch {
-        await db.collection("participants").doc(id).set(payload);
-      }
-      return payload;
+      const payload = {
+        id,
+        room_id: participant.roomId,
+        device_id: participant.deviceId,
+        nickname: participant.nickname || "未命名",
+        code: participant.code || "",
+        group_name: participant.groupName || "",
+        progress: participant.progress || { totalScore: 0, completed: [], current: "lobby" },
+        online: participant.online !== false,
+        updated_at: Date.now(),
+      };
+      const { data, error } = await db().from("participants").upsert(payload).select("*").single();
+      throwIf(error, "upsertParticipant");
+      return mapParticipant(data);
     },
     async addEvent(event) {
       await ensureAuth();
       const id = event.id || uid("e");
-      const payload = { ...event, id, createdAt: Date.now() };
-      await db.collection("event_logs").doc(id).set(payload);
-      return payload;
+      const payload = {
+        id,
+        room_id: event.roomId,
+        participant_id: event.participantId || null,
+        stage_or_level: event.stageOrLevel || "lobby",
+        action_type: event.actionType || "progress",
+        result_payload: event.resultPayload || {},
+        created_at: Date.now(),
+      };
+      const { data, error } = await db().from("event_logs").insert(payload).select("*").single();
+      throwIf(error, "addEvent");
+      return mapEvent(data);
     },
     async listEvents(roomId, limit = 100) {
       await ensureAuth();
-      const res = await db
-        .collection("event_logs")
-        .where({ roomId })
-        .orderBy("createdAt", "desc")
-        .limit(limit)
-        .get();
-      return res.data || [];
+      const { data, error } = await db()
+        .from("event_logs")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      throwIf(error, "listEvents");
+      return (data || []).map(mapEvent);
     },
     watchRoom(roomId, onChange) {
+      // 共享 PG 实例不开 Realtime，用短轮询代替文档库 watch
       let closed = false;
-      const watchers = [];
-      const state = { room: null, participants: [], events: [] };
+      let timer = null;
+      const api = this;
 
-      const push = () => {
-        if (!closed) onChange({ ...state });
+      const tick = async () => {
+        if (closed) return;
+        try {
+          const [room, participants, events] = await Promise.all([
+            api.getRoom(roomId),
+            api.listParticipants(roomId),
+            api.listEvents(roomId, 100),
+          ]);
+          if (!closed) onChange({ room, participants, events });
+        } catch (err) {
+          console.error("[watchRoom poll]", err);
+        } finally {
+          if (!closed) timer = setTimeout(tick, 1200);
+        }
       };
 
-      ensureAuth().then(async () => {
-        if (closed) return;
-        const roomWatch = db
-          .collection("rooms")
-          .doc(roomId)
-          .watch({
-            onChange(snap) {
-              state.room = snap.docs?.[0] || null;
-              push();
-            },
-            onError(err) {
-              console.error("[rooms watch]", err);
-            },
-          });
-        const peopleWatch = db
-          .collection("participants")
-          .where({ roomId })
-          .watch({
-            onChange(snap) {
-              state.participants = snap.docs || [];
-              push();
-            },
-            onError(err) {
-              console.error("[participants watch]", err);
-            },
-          });
-        const eventWatch = db
-          .collection("event_logs")
-          .where({ roomId })
-          .watch({
-            onChange(snap) {
-              state.events = (snap.docs || [])
-                .slice()
-                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-                .slice(0, 100);
-              push();
-            },
-            onError(err) {
-              console.error("[events watch]", err);
-            },
-          });
-        watchers.push(roomWatch, peopleWatch, eventWatch);
-      });
-
+      tick();
       return () => {
         closed = true;
-        for (const w of watchers) {
-          try {
-            w.close?.();
-          } catch {
-            /* ignore */
-          }
-        }
+        if (timer) clearTimeout(timer);
       };
     },
   };
