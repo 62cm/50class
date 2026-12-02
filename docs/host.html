@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>5050 主持端</title>
+    <script type="module" crossorigin src="/assets/host-BBzuUH8d.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/cloudbase-O3mATlby.js">
+    <link rel="stylesheet" crossorigin href="/assets/cloudbase-Dw4t7lQq.css">
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">50class / 5050</p>
+          <h1>主持大屏</h1>
+        </div>
+        <div class="badge" id="backendBadge">连接中…</div>
+      </div>
+
+      <div class="grid host">
+        <aside class="stack">
+          <section class="card stack">
+            <h2>房间</h2>
+            <div class="room-code" id="roomCode">----</div>
+            <div id="qr"></div>
+            <p class="muted tiny" id="joinUrl"></p>
+            <div class="row">
+              <button id="newRoomBtn" type="button">新建房间</button>
+              <button id="copyLinkBtn" class="secondary" type="button">复制链接</button>
+            </div>
+          </section>
+
+          <section class="card stack">
+            <h2>控场</h2>
+            <label class="tiny muted">当前活动</label>
+            <select id="activitySelect"></select>
+            <label class="tiny muted">主持备注 / 阶段</label>
+            <input id="stageNote" placeholder="例如：第一关准备" />
+            <div class="row">
+              <button id="pushStateBtn" type="button">同步到手机</button>
+              <button id="lockBtn" class="secondary" type="button">锁定加入</button>
+            </div>
+            <p class="muted tiny" id="hostStateText"></p>
+          </section>
+        </aside>
+
+        <main class="stack">
+          <section class="card">
+            <div class="row" style="justify-content: space-between">
+              <h2 style="margin: 0">参与者</h2>
+              <span class="muted tiny" id="peopleCount">0 人</span>
+            </div>
+            <div class="row" style="margin: 0.8rem 0">
+              <input id="bulkGroup" placeholder="批量分组名，如 A组" style="max-width: 180px" />
+              <button id="autoCodeBtn" class="secondary" type="button">按顺序编号</button>
+              <button id="applyGroupBtn" class="secondary" type="button">给未分组填组名</button>
+            </div>
+            <div style="overflow: auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>昵称</th>
+                    <th>编号</th>
+                    <th>分组</th>
+                    <th>总进度</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="peopleBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>最近操作</h2>
+            <div class="log" id="eventLog"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

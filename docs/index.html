@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>5050 手机端</title>
+    <script type="module" crossorigin src="/assets/index-DztB6qQo.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/cloudbase-O3mATlby.js">
+    <link rel="stylesheet" crossorigin href="/assets/cloudbase-Dw4t7lQq.css">
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">50class / 5050</p>
+          <h1>手机客户端</h1>
+        </div>
+        <div class="badge" id="backendBadge">连接中…</div>
+      </div>
+
+      <section class="card mobile-hero" id="loginPanel">
+        <p class="muted">扫码进房后只填昵称。编号和分组由主持分配。</p>
+        <label class="tiny muted">房间号</label>
+        <input id="roomInput" inputmode="numeric" placeholder="4 位房间号" maxlength="8" />
+        <label class="tiny muted">昵称</label>
+        <input id="nickInput" placeholder="自己取一个昵称" maxlength="16" />
+        <button id="joinBtn" type="button">进入房间</button>
+        <p class="muted tiny" id="loginHint"></p>
+      </section>
+
+      <section class="card stack" id="roomPanel" hidden>
+        <div class="row" style="justify-content: space-between">
+          <div>
+            <p class="eyebrow">房间 <span id="roomLabel"></span></p>
+            <h2 id="hello" style="margin: 0.2rem 0 0"></h2>
+          </div>
+          <span class="pill" id="assignPill">等候分配</span>
+        </div>
+        <div class="stack">
+          <div><span class="muted">编号</span> · <strong id="codeText">—</strong></div>
+          <div><span class="muted">分组</span> · <strong id="groupText">—</strong></div>
+          <div><span class="muted">总进度</span> · <strong id="progressText">—</strong></div>
+          <div><span class="muted">主持阶段</span> · <strong id="stageText">—</strong></div>
+        </div>
+        <div class="row">
+          <button id="pingBtn" type="button">上报一次心跳</button>
+          <button id="leaveBtn" class="secondary" type="button">仅离开本页</button>
+        </div>
+        <p class="muted tiny">
+          断网重进同一浏览器会认回你。换浏览器或清站点数据会变成新人。
+        </p>
+      </section>
+    </div>
+  </body>
+</html>
