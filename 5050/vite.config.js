@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 export default defineConfig({
   root: ".",
   publicDir: "public",
+  base: process.env.VITE_BASE || "/",
   build: {
     target: "es2022",
     outDir: "dist",
