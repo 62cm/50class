@@ -34,4 +34,4 @@ function run(cmd, args) {
 }
 
 console.log("部署静态托管到云开发环境:", envId);
-run("npx", ["--yes", "@cloudbase/cli@latest", "framework", "deploy", "-e", envId]);
+run("tcb", ["framework", "deploy", "-e", envId]);

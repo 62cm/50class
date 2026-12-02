@@ -143,10 +143,10 @@ lockBtn.addEventListener("click", async () => {
 });
 
 document.getElementById("autoCodeBtn").addEventListener("click", async () => {
+  const people = await backend.listParticipants(roomId);
   let n = 1;
-  for (const p of latestPeople) {
-    const code = String(n).padStart(2, "0");
-    await hostAssign(roomId, p.id, { code });
+  for (const p of people.slice().sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0))) {
+    await hostAssign(roomId, p.id, { code: String(n).padStart(2, "0") });
     n += 1;
   }
 });
@@ -154,7 +154,8 @@ document.getElementById("autoCodeBtn").addEventListener("click", async () => {
 document.getElementById("applyGroupBtn").addEventListener("click", async () => {
   const groupName = document.getElementById("bulkGroup").value.trim();
   if (!groupName) return;
-  for (const p of latestPeople) {
+  const people = await backend.listParticipants(roomId);
+  for (const p of people) {
     if (!p.groupName) await hostAssign(roomId, p.id, { groupName });
   }
 });
