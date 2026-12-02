@@ -37,7 +37,7 @@ let locked = false;
 let latestPeople = [];
 
 function joinUrl(id) {
-  const url = new URL("/", location.origin);
+  const url = new URL(`${import.meta.env.BASE_URL}`, location.href);
   url.searchParams.set("room", id);
   return url.toString();
 }
