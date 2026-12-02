@@ -19,10 +19,16 @@
       <div class="grid host">
         <aside class="stack">
           <section class="card stack">
-            <h2>房间</h2>
+            <h2>手机扫码进房</h2>
+            <p class="muted" style="margin: 0">学员不用输网址，直接扫下面二维码。</p>
             <div class="room-code" id="roomCode">----</div>
-            <div id="qr"></div>
-            <p class="muted tiny" id="joinUrl"></p>
+            <p class="tiny muted" style="margin: 0">房间号（备用手输）</p>
+            <div id="qr" class="qr-box"></div>
+            <p class="tiny" id="joinHint">二维码生成中…</p>
+            <details class="tiny muted">
+              <summary>完整链接（很长，一般不用）</summary>
+              <p id="joinUrl" style="word-break: break-all; margin: 0.4rem 0 0"></p>
+            </details>
             <div class="row">
               <button id="newRoomBtn" type="button">新建房间</button>
               <button id="copyLinkBtn" class="secondary" type="button">复制链接</button>

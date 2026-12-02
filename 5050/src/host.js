@@ -37,7 +37,9 @@ let locked = false;
 let latestPeople = [];
 
 function joinUrl(id) {
-  const url = new URL(`${import.meta.env.BASE_URL}`, location.href);
+  const base = (import.meta.env.VITE_PUBLIC_ORIGIN || "").trim() || location.origin;
+  const path = import.meta.env.BASE_URL || "/";
+  const url = new URL(path, base.endsWith("/") ? base : `${base}/`);
   url.searchParams.set("room", id);
   return url.toString();
 }
@@ -45,9 +47,11 @@ function joinUrl(id) {
 async function renderQr(id) {
   const url = joinUrl(id);
   joinUrlEl.textContent = url;
+  const hint = document.getElementById("joinHint");
+  if (hint) hint.textContent = "用手机摄像头 / 微信扫一扫";
   qrEl.innerHTML = "";
   const canvas = document.createElement("canvas");
-  await QRCode.toCanvas(canvas, url, { width: 220, margin: 1 });
+  await QRCode.toCanvas(canvas, url, { width: 280, margin: 1 });
   qrEl.appendChild(canvas);
 }
 
