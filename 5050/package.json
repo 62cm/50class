@@ -1,0 +1,19 @@
+{
+  "name": "5050-classroom",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:hosting": "npm run build && node scripts/deploy-hosting.mjs"
+  },
+  "dependencies": {
+    "@cloudbase/js-sdk": "^2.24.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}
